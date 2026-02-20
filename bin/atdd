@@ -5,6 +5,23 @@ show_help() {
     man atdd
 }
 
-source "$(dirname "$0")/../lib/atdd.sh"
+DIR=""
 
-start_atdd
+if [[ "$1" == "--help" ]]; then
+    show_help
+    exit 0
+fi
+
+DIR="$1"
+
+
+# when no directory is provided, use the current directory
+if [ -z "$DIR" ]; then
+	DIR="."
+fi
+
+source "$(dirname "$0")/../lib/implementation.sh"
+
+
+
+implementation "$DIR"

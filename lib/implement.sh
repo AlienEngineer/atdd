@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-implementation() {
+implement() {
     local dir="$1"
-
-    echo "Starting ATDD environment in directory: $dir"
 
     # get working directory before switching to the target directory
     local working_dir=$(pwd)
@@ -60,13 +58,11 @@ implementation() {
                 
                 # output the last lines after USER INTERVENTION NEEDED
                 echo "$copilot_output" | awk '/USER INTERVENTION NEEDED/ {flag=1; next} flag {print}'
-                
                 break
             }
 
         else
             echo "All tests passed successfully!"
-            cd "$working_dir"
             break
         fi
     done

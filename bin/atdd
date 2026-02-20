@@ -12,16 +12,65 @@ if [[ "$1" == "--help" ]]; then
     exit 0
 fi
 
-DIR="$1"
+STEP="IMPLEMENT"
+TEST_DESCRIPTION=""
+FILE=""
+
+while [[ $# -gt 0 ]]; do
+	case $1 in
+		-h|--help)
+			show_help
+			exit 0
+			;;
+		-s|--start)
+			STEP="START"
+            TEST_DESCRIPTION="$2"
+			shift 2
+			;;
+        -f|--file)
+            FILE="$2"
+            shift 2
+            ;;
+		-r|--refactor)
+			STEP="REFACTOR"
+			shift
+			;;
+		-*)
+			echo "Unknown option: $1" >&2
+			show_help
+			exit 1
+			;;
+		*)
+			DIR="$1"
+			shift
+			;;
+	esac
+done
+
 
 
 # when no directory is provided, use the current directory
 if [ -z "$DIR" ]; then
 	DIR="."
+else
+    echo "Starting ATDD in directory: $DIR"
 fi
 
-source "$(dirname "$0")/../lib/implementation.sh"
 
+source "$(dirname "$0")/../lib/implement.sh"
+source "$(dirname "$0")/../lib/refactor.sh"
+source "$(dirname "$0")/../lib/start.sh"
 
+if [ "$STEP" == "START" ]; then
+    if [ -z "$TEST_DESCRIPTION" ] || [ -z "$FILE" ]; then
+        echo "Both --start and --file options are required to start a new test. Please provide a test description and the file where the test should be created."
+        echo "Usage: atdd --start \"Test description\" --file test_file.dart [directory]"
+        exit 1
+    fi
 
-implementation "$DIR"
+    start "$DIR" "$TEST_DESCRIPTION" "$FILE"
+elif [ "$STEP" == "REFACTOR" ]; then
+    refactor "$DIR"
+else
+    implement "$DIR"
+fi
